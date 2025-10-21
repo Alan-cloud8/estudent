@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Estudiantes y Materias</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f9;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+        h1, h2 {
+            text-align: center;
+        }
+        .form-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .form-section input, .form-section select {
+            padding: 10px;
+            width: 100%;
+            margin: 10px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .button {
+            padding: 10px 15px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .button:hover {
+            background-color: #0056b3;
+        }
+        .table-container {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Sistema de Gestión de Estudiantes y Materias</h1>
+        
+        <!-- Formulario de estudiantes -->
+        <div class="form-section">
+            <h2>Agregar Estudiante</h2>
+            <input type="text" id="nombreEstudiante" placeholder="Nombre del Estudiante">
+            <input type="text" id="apellidoEstudiante" placeholder="Apellido del Estudiante">
+            <button class="button" onclick="agregarEstudiante()">Agregar Estudiante</button>
+        </div>
+
+        <!-- Formulario de materias -->
+        <div class="form-section">
+            <h2>Agregar Materia</h2>
+            <select id="estudiantes">
+                <option value="">Selecciona un estudiante</option>
+            </select>
+            <input type="text" id="nombreMateria" placeholder="Nombre de la Materia">
+            <input type="number" id="notaMateria" placeholder="Nota (0-10)" min="0" max="10">
+            <button class="button" onclick="agregarMateria()">Agregar Materia</button>
+        </div>
+
+        <!-- Consultar estudiantes y materias -->
+        <div class="table-container">
+            <h2>Estudiantes y Materias</h2>
+            <table id="tablaEstudiantes">
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>Materias</th>
+                        <th>Promedio</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Filas dinámicas se agregarán aquí -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let estudiantes = [];
+        let materias = [];
+
+        // Función para agregar estudiante
+        function agregarEstudiante() {
+            const nombre = document.getElementById("nombreEstudiante").value;
+            const apellido = document.getElementById("apellidoEstudiante").value;
+
+            if (nombre && apellido) {
+                let estudiante = {
+                    id: estudiantes.length + 1,
+                    nombre: nombre,
+                    apellido: apellido,
+                    materias: []
+                };
+                estudiantes.push(estudiante);
+                actualizarEstudiantes();
+                document.getElementById("nombreEstudiante").value = "";
+                document.getElementById("apellidoEstudiante").value = "";
+            } else {
+                alert("Por favor, ingrese nombre y apellido.");
+            }
+        }
+
+        // Función para agregar materia
+        function agregarMateria() {
+            const idEstudiante = document.getElementById("estudiantes").value;
+            const nombreMateria = document.getElementById("nombreMateria").value;
+            const notaMateria = parseFloat(document.getElementById("notaMateria").value);
+
+            if (idEstudiante && nombreMateria && !isNaN(notaMateria) && notaMateria >= 0 && notaMateria <= 10) {
+                const estudiante = estudiantes.find(e => e.id == idEstudiante);
+                if (estudiante) {
+                    let materia = {
+                        nombre: nombreMateria,
+                        nota: notaMateria
+                    };
+                    estudiante.materias.push(materia);
+                    actualizarEstudiantes();
+                    document.getElementById("nombreMateria").value = "";
+                    document.getElementById("notaMateria").value = "";
+                }
+            } else {
+                alert("Por favor, complete todos los campos correctamente.");
+            }
+        }
+
+        // Función para actualizar la lista de estudiantes y sus materias
+        function actualizarEstudiantes() {
+            const tabla = document.getElementById("tablaEstudiantes").getElementsByTagName('tbody')[0];
+            const selectEstudiantes = document.getElementById("estudiantes");
+            tabla.innerHTML = "";  // Limpiar la tabla antes de actualizar
+
+            selectEstudiantes.innerHTML = "<option value=''>Selecciona un estudiante</option>"; // Limpiar select
+
+            estudiantes.forEach(estudiante => {
+                // Agregar estudiante al select
+                const option = document.createElement("option");
+                option.value = estudiante.id;
+                option.text = estudiante.nombre + " " + estudiante.apellido;
+                selectEstudiantes.appendChild(option);
+
+                // Calcular el promedio de materias
+                let promedio = estudiante.materias.reduce((acc, m) => acc + m.nota, 0) / estudiante.materias.length;
+                promedio = isNaN(promedio) ? 0 : promedio.toFixed(2);
+
+                // Crear fila para estudiante
+                let fila = tabla.insertRow();
+                fila.insertCell(0).textContent = estudiante.nombre + " " + estudiante.apellido;
+
+                // Listar materias
+                let materiasLista = estudiante.materias.map(m => m.nombre).join(", ");
+                fila.insertCell(1).textContent = materiasLista;
+
+                // Mostrar promedio
+                fila.insertCell(2).textContent = promedio;
+
+                // Acciones (Modificar/Borrar)
+                let acciones = fila.insertCell(3);
+                let botonEliminar = document.createElement("button");
+                botonEliminar.textContent = "Eliminar Estudiante";
+                botonEliminar.className = "button";
+                botonEliminar.onclick = () => eliminarEstudiante(estudiante.id);
+                acciones.appendChild(botonEliminar);
+            });
+        }
+
+        // Función para eliminar estudiante
+        function eliminarEstudiante(idEstudiante) {
+            estudiantes = estudiantes.filter(e => e.id != idEstudiante);
+            actualizarEstudiantes();
+        }
+
+        // Inicializar
+        actualizarEstudiantes();
+    </script>
+</body>
+</html>
